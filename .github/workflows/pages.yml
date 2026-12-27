@@ -1,4 +1,4 @@
-name: Build und Pages
+name: Pages
 
 on:
   push:
@@ -15,36 +15,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Quelle entpacken
-        run: mkdir -p app && tar xzf dashboard-pwa-source*.tar.gz -C app
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: app/package-lock.json
-      - run: npm ci
-        working-directory: app
-      - run: npx tsc -b
-        working-directory: app
-      - run: npm run build
-        working-directory: app
-        env:
-          BASE_PATH: /${{ github.event.repository.name }}/
-          VITE_DATA_URL: ${{ vars.DATA_URL }}
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: app/dist
-
   deploy:
-    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+      - name: Seite entpacken
+        run: |
+          mkdir -p site
+          tar xzf site.tar.gz -C site
+          test -f site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
       - id: deployment
         uses: actions/deploy-pages@v4
