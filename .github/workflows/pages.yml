@@ -25,7 +25,7 @@ jobs:
       - name: Seite entpacken
         run: |
           mkdir -p site
-          tar xzf site.tar.gz -C site
+          tar xzf "$(ls -1t site-*.tar.gz | head -1)" -C site
           test -f site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
